@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | University of Lancashire SU Shop</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+</head>
+<body>
+    <!-- Semantic <header> containing brand logo and responsive navigation (Ref: MDN HTML5 Semantic Elements) -->
+    <header>
+        <div id="toplogo">
+            <a href="index.html">
+                <img src="images/logo_reverse.png" alt="University of Lancashire Students' Union Logo">
+            </a>
+        </div>
+
+        <!-- Pure CSS Hamburger Menu toggle for mobile devices (Ref: W3Schools Responsive Topnav) -->
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">
+<label for="menu-toggle" class="hamburger">&#9776;</label>
+        <!-- Semantic <nav> defining primary site navigation links -->
+        <nav id="topnav" aria-label="Main Navigation">
+            <ul class="menu">
+                <li class="option"><a href="index.html" class="active">Home</a></li>
+                <li class="option"><a href="products.html">Products</a></li>
+                <li class="option"><a href="cart.html">Cart</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Semantic <main> holding the primary unique content of the homepage -->
+    <main>
+        <h1>Welcome to the University of Lancashire SU Shop</h1>
+        <p>Following our university rebrand, we are offering our classic legacy jumpers at exclusive discounted prices. Browse our remaining stock, inspect item details, and grab your piece of university history before it sells out!</p>
+
+        <!-- Local HTML5 <video> element with controls and fallback text -->
+        <div class="videowrapper">
+            <video src="images/video.mp4" controls>
+                Sorry, your browser does not support HTML5 video playback.
+            </video>
+        </div>
+
+        <!-- External YouTube video embedded via <iframe> with title attribute for WCAG accessibility -->
+        <div class="iframeWrapper">
+            <iframe src="https://www.youtube.com/embed/vzb03x3OUJQ" title="University of Lancashire Campus Tour Video" allowfullscreen></iframe>
+        </div>
+    </main>
+
+    <!-- Semantic <footer> providing secondary sub-navigation, contact details, and location -->
+    <footer>
+        <div id="footer-box">
+            <div class="column-left links">
+                <h2>Quick Links</h2>
+                <p><a href="index.html">Home</a></p>
+                <p><a href="products.html">Shop Jumpers</a></p>
+                <p><a href="cart.html">Your Cart</a></p>
+                <p><a href="https://www.lancashiresu.co.uk/" target="_blank" rel="noopener noreferrer">Student Union Website</a></p>
+            </div>
+            <div class="column-mid">
+                <h2>Contact</h2>
+                <p>Email: alias@lancashire.ac.uk</p>
+                <p>Phone: 01772 0123456</p>
+            </div>
+            <div class="column-right">
+                <h2>Location</h2>
+                <p>University of Lancashire SU</p>
+                <p>Fylde Road, Preston, PR1 2HE</p>
+                <p>Registered in England</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

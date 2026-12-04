@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | University of Lancashire SU Shop</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <style>
+        .cart-container {
+            width: 85%;
+            max-width: 850px;
+            margin: 1.5em auto;
+            padding: 1.5em;
+            background-color: white;
+            border: 0.2em solid rgb(52, 81, 108); /* Primary Grey */
+            border-radius: 1em;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgb(145, 159, 173); /* Silver */
+            padding: 1em 0;
+            gap: 1em;
+            flex-wrap: wrap;
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: auto;
+        }
+
+        .cart-item-info {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .qty-btn, .remove-btn, .action-btn {
+            background-color: rgb(52, 81, 108); /* Primary Grey */
+            color: white;
+            border: none;
+            padding: 0.4em 0.8em;
+            border-radius: 0.3em;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .qty-btn:hover, .action-btn:hover {
+            background-color: rgb(0, 127, 176); /* Primary Blue */
+        }
+
+        .remove-btn {
+            background-color: rgb(190, 22, 34); /* Primary Red */
+        }
+
+        .promo-section {
+            margin-top: 1.5em;
+            padding-top: 1em;
+            border-top: 2px solid rgb(52, 81, 108);
+            display: flex;
+            gap: 0.5em;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .promo-section input {
+            padding: 0.5em;
+            font-size: 1em;
+            border: 1px solid rgb(52, 81, 108);
+            border-radius: 0.3em;
+        }
+
+        .summary-section {
+            margin-top: 1.5em;
+            text-align: right;
+            line-height: 1.8em;
+        }
+
+        .cart-actions {
+            margin-top: 1.5em;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1em;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 2em 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Semantic <header> consistent across all site pages -->
+    <header>
+        <div id="toplogo">
+            <a href="index.html">
+                <img src="images/logo_reverse.png" alt="University of Lancashire Students' Union Logo">
+            </a>
+        </div>
+
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">
+<label for="menu-toggle" class="hamburger">&#9776;</label>
+        <nav id="topnav" aria-label="Main Navigation">
+            <ul class="menu">
+                <li class="option"><a href="index.html">Home</a></li>
+                <li class="option"><a href="products.html">Products</a></li>
+                <li class="option"><a href="cart.html" class="active">Cart</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Your Shopping Cart</h1>
+        <div class="cart-container">
+            <div id="cartItemsList"></div>
+
+            <!-- Offer Code section as required by assignment criteria -->
+            <div id="promoBox" class="promo-section">
+                <label for="promoInput"><strong>Offer Code:</strong></label>
+                <input type="text" id="promoInput" placeholder="e.g. UCLAN10">
+                <button type="button" class="action-btn" onclick="applyPromo()">Apply Code</button>
+                <span id="promoMessage"></span>
+            </div>
+
+            <div id="summaryBox" class="summary-section">
+                <p>Subtotal: <strong>&pound;<span id="subtotal">0.00</span></strong></p>
+                <p>Discount: <strong>-&pound;<span id="discount">0.00</span></strong></p>
+                <h2>Total: &pound;<span id="totalPrice">0.00</span></h2>
+            </div>
+
+            <div id="cartActions" class="cart-actions">
+                <button type="button" class="remove-btn" onclick="clearCart()">Clear Cart</button>
+                <a href="products.html" class="action-btn" style="text-decoration: none;">Continue Shopping</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div id="footer-box">
+            <div class="column-left links">
+                <h2>Quick Links</h2>
+                <p><a href="index.html">Home</a></p>
+                <p><a href="products.html">Shop Jumpers</a></p>
+                <p><a href="cart.html">Your Cart</a></p>
+                <p><a href="https://www.lancashiresu.co.uk/" target="_blank" rel="noopener noreferrer">Student Union Website</a></p>
+            </div>
+            <div class="column-mid">
+                <h2>Contact</h2>
+                <p>Email: alias@lancashire.ac.uk</p>
+                <p>Phone: 01772 0123456</p>
+            </div>
+            <div class="column-right">
+                <h2>Location</h2>
+                <p>University of Lancashire SU</p>
+                <p>Fylde Road, Preston, PR1 2HE</p>
+                <p>Registered in England</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="inventory.js"></script>
+    <script>
+        let discountRate = 0;
+
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('suCart')) || [];
+            const listContainer = document.getElementById('cartItemsList');
+            const promoBox = document.getElementById('promoBox');
+            const summaryBox = document.getElementById('summaryBox');
+            const cartActions = document.getElementById('cartActions');
+
+            listContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                listContainer.innerHTML = '<div class="empty-msg"><p>Your cart is currently empty.</p><p><a href="products.html">Browse Legacy Jumpers</a></p></div>';
+                promoBox.style.display = 'none';
+                summaryBox.style.display = 'none';
+                cartActions.style.display = 'none';
+                return;
+            }
+
+            promoBox.style.display = 'flex';
+            summaryBox.style.display = 'block';
+            cartActions.style.display = 'flex';
+
+            let subtotal = 0;
+
+            cart.forEach(function (entry, arrayPos) {
+                const product = jumpers[entry.index];
+                if (!product) return;
+
+                // Strip currency symbol '£' to calculate numeric price
+                const unitPrice = parseFloat(product[2].replace('£', ''));
+                const itemTotal = unitPrice * entry.qty;
+                subtotal += itemTotal;
+
+                const row = document.createElement('div');
+                row.className = 'cart-item';
+                row.innerHTML = `
+                    <img src="${product[4]}" alt="${product[1]} ${product[0]}">
+                    <div class="cart-item-info">
+                        <h3>${product[0]} (${product[1]})</h3>
+                        <p>Unit Price: ${product[2]} | Subtotal: &pound;${itemTotal.toFixed(2)}</p>
+                    </div>
+                    <div class="cart-controls">
+                        <button type="button" class="qty-btn" onclick="updateQty(${arrayPos}, -1)" aria-label="Decrease quantity">-</button>
+                        <span><strong>${entry.qty}</strong></span>
+                        <button type="button" class="qty-btn" onclick="updateQty(${arrayPos}, 1)" aria-label="Increase quantity">+</button>
+                        <button type="button" class="remove-btn" onclick="removeItem(${arrayPos})">Remove</button>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+
+            const discountAmount = subtotal * discountRate;
+            const finalTotal = subtotal - discountAmount;
+
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+            document.getElementById('discount').textContent = discountAmount.toFixed(2);
+            document.getElementById('totalPrice').textContent = finalTotal.toFixed(2);
+        }
+
+        function updateQty(arrayPos, change) {
+            let cart = JSON.parse(localStorage.getItem('suCart')) || [];
+            cart[arrayPos].qty += change;
+
+            if (cart[arrayPos].qty <= 0) {
+                cart.splice(arrayPos, 1);
+            }
+
+            localStorage.setItem('suCart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(arrayPos) {
+            let cart = JSON.parse(localStorage.getItem('suCart')) || [];
+            cart.splice(arrayPos, 1);
+            localStorage.setItem('suCart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function clearCart() {
+            localStorage.removeItem('suCart');
+            discountRate = 0;
+            document.getElementById('promoInput').value = '';
+            document.getElementById('promoMessage').textContent = '';
+            renderCart();
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promoInput').value.trim().toUpperCase();
+            const msg = document.getElementById('promoMessage');
+
+            if (code === 'UCLAN10') {
+                discountRate = 0.10;
+                msg.textContent = '10% Student Discount Applied!';
+                msg.style.color = 'green';
+            } else if (code === 'LEGACY20') {
+                discountRate = 0.20;
+                msg.textContent = '20% Legacy Clearance Discount Applied!';
+                msg.style.color = 'green';
+            } else {
+                discountRate = 0;
+                msg.textContent = 'Invalid code. Try UCLAN10 or LEGACY20.';
+                msg.style.color = 'rgb(190, 22, 34)';
+            }
+
+            renderCart();
+        }
+
+        window.onload = renderCart;
+    </script>
+</body>
+</html>

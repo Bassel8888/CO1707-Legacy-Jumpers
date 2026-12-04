@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | University of Lancashire SU Shop</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <style>
+        /* Filter controls styling using official university colour palette */
+        .filter-controls {
+            text-align: center;
+            margin: 1em auto;
+        }
+
+        .filter-btn {
+            background-color: rgb(52, 81, 108); /* Primary Grey */
+            color: white;
+            border: none;
+            padding: 0.6em 1.2em;
+            margin: 0 0.4em;
+            border-radius: 0.4em;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .filter-btn.active-filter, .filter-btn:hover {
+            background-color: rgb(190, 22, 34); /* Primary Red */
+        }
+
+        #productList {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            flex-direction: row;
+            gap: 16px;
+            padding: 8px;
+            width: 100%;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .productCard {
+            width: 220px;
+            margin: 1em;
+            padding-bottom: 1em;
+            background-color: white;
+            border: 0.2em solid rgb(52, 81, 108);
+            text-align: center;
+            font-size: 1em;
+            line-height: 1.5em;
+            border-radius: 1em;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .productCard:hover {
+            transform: scale(1.03);
+        }
+
+        /* Visual differentiation for out-of-stock items as required by brief */
+        .productCard.out-of-stock {
+            opacity: 0.5;
+            border-color: rgb(145, 159, 173); /* Silver */
+        }
+
+        .productCard img {
+            width: 100%;
+            padding: 1.5em;
+        }
+
+        .itemLink {
+            display: inline-block;
+            margin-top: 0.5em;
+            color: rgb(0, 127, 176); /* Primary Blue */
+            font-weight: bold;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Semantic <header> consistent across all site pages -->
+    <header>
+        <div id="toplogo">
+            <a href="index.html">
+                <img src="images/logo_reverse.png" alt="University of Lancashire Students' Union Logo">
+            </a>
+        </div>
+
+        <!-- Pure CSS Hamburger Menu toggle for mobile viewports -->
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">
+<label for="menu-toggle" class="hamburger">&#9776;</label>
+        <nav id="topnav" aria-label="Main Navigation">
+            <ul class="menu">
+                <li class="option"><a href="index.html">Home</a></li>
+                <li class="option"><a href="products.html" class="active">Products</a></li>
+                <li class="option"><a href="cart.html">Cart</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Legacy Jumpers Collection</h1>
+
+        <!-- Stock filtration buttons (Core & Advanced Content criteria) -->
+        <div class="filter-controls" role="group" aria-label="Filter products by stock availability">
+            <button type="button" id="btn-all" class="filter-btn active-filter" onclick="filterProducts('all')">All Jumpers</button>
+            <button type="button" id="btn-instock" class="filter-btn" onclick="filterProducts('in-stock')">In-Stock Only</button>
+        </div>
+
+        <!-- Dynamic product grid populated from inventory.js -->
+        <div id="productList">
+            <div class="productCard">
+                <img class="itemImage" src="images/jumpers/jumper1.jpg" alt="University legacy jumper">
+                <h2 class="itemName">default</h2>
+                <p class="itemColor">default</p>
+                <p class="itemPrice">default</p>
+                <p class="itemStock">default</p>
+                <span class="itemLink">Read More</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div id="footer-box">
+            <div class="column-left links">
+                <h2>Quick Links</h2>
+                <p><a href="index.html">Home</a></p>
+                <p><a href="products.html">Shop Jumpers</a></p>
+                <p><a href="cart.html">Your Cart</a></p>
+                <p><a href="https://www.lancashiresu.co.uk/" target="_blank" rel="noopener noreferrer">Student Union Website</a></p>
+            </div>
+            <div class="column-mid">
+                <h2>Contact</h2>
+                <p>Email: alias@lancashire.ac.uk</p>
+                <p>Phone: 01772 0123456</p>
+            </div>
+            <div class="column-right">
+                <h2>Location</h2>
+                <p>University of Lancashire SU</p>
+                <p>Fylde Road, Preston, PR1 2HE</p>
+                <p>Registered in England</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="inventory.js"></script>
+    <script>
+        const templateCard = document.querySelector('.productCard');
+        const productsContainer = document.getElementById('productList');
+
+        // Render all jumpers from inventory.js array into the DOM
+        for (let i = 0; i < jumpers.length; i++) {
+            let itemCopy = templateCard.cloneNode(true);
+            productsContainer.appendChild(itemCopy);
+            itemCopy.id = "product-" + i;
+
+            itemCopy.querySelector('.itemName').textContent = jumpers[i][0];
+            itemCopy.querySelector('.itemColor').textContent = jumpers[i][1];
+            itemCopy.querySelector('.itemPrice').textContent = jumpers[i][2];
+            itemCopy.querySelector('.itemStock').textContent = jumpers[i][3];
+            itemCopy.querySelector('.itemImage').src = jumpers[i][4];
+            itemCopy.querySelector('.itemImage').alt = jumpers[i][1] + " " + jumpers[i][0];
+
+            // Apply 'out-of-stock' class for visual dimming (opacity) and filtering
+            if (jumpers[i][3] === 'out-of-stock') {
+                itemCopy.classList.add('out-of-stock');
+            }
+
+            // Store selected item index in sessionStorage and navigate to item.html
+            itemCopy.onclick = selectItem(i);
+        }
+
+        // Hide the initial template card
+        templateCard.style.display = "none";
+
+        function selectItem(index) {
+            return function () {
+                sessionStorage.setItem('index', index);
+                window.location.href = 'item.html';
+            };
+        }
+
+        // Filter displayed product cards by stock availability
+        function filterProducts(mode) {
+            const cards = document.querySelectorAll('#productList .productCard');
+            document.getElementById('btn-all').classList.remove('active-filter');
+            document.getElementById('btn-instock').classList.remove('active-filter');
+
+            if (mode === 'all') {
+                document.getElementById('btn-all').classList.add('active-filter');
+            } else {
+                document.getElementById('btn-instock').classList.add('active-filter');
+            }
+
+            cards.forEach(function (card) {
+                // Skip the hidden template card
+                if (!card.id) return;
+
+                if (mode === 'in-stock' && card.classList.contains('out-of-stock')) {
+                    card.style.display = 'none';
+                } else {
+                    card.style.display = 'block';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details | University of Lancashire SU Shop</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <style>
+        .productCard {
+            width: 80%;
+            max-width: 700px;
+            margin: 2em auto;
+            padding: 2em;
+            background-color: white;
+            border: 0.2em solid rgb(52, 81, 108); /* Primary Grey */
+            border-radius: 1em;
+            text-align: center;
+            font-size: 1em;
+            line-height: 1.6em;
+        }
+
+        .productCard img {
+            width: 45%;
+            max-width: 280px;
+            height: auto;
+            padding: 1em;
+        }
+
+        .purchase-controls {
+            margin-top: 1.5em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1em;
+            flex-wrap: wrap;
+        }
+
+        .purchase-controls input[type="number"] {
+            width: 65px;
+            padding: 0.5em;
+            font-size: 1em;
+            text-align: center;
+            border: 1px solid rgb(52, 81, 108);
+            border-radius: 0.4em;
+        }
+
+        .btn-cart {
+            background-color: rgb(190, 22, 34); /* Primary Red */
+            color: white;
+            border: none;
+            padding: 0.7em 1.5em;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 0.4em;
+            cursor: pointer;
+        }
+
+        .btn-cart:hover {
+            background-color: rgb(0, 127, 176); /* Primary Blue */
+        }
+
+        .btn-cart:disabled {
+            background-color: rgb(145, 159, 173); /* Silver */
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.2em;
+            color: rgb(0, 127, 176);
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        @media screen and (max-width: 768px) {
+            .productCard {
+                width: 95%;
+                padding: 1.2em;
+            }
+
+            .productCard img {
+                width: 70%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Semantic <header> consistent across all site pages -->
+    <header>
+        <div id="toplogo">
+            <a href="index.html">
+                <img src="images/logo_reverse.png" alt="University of Lancashire Students' Union Logo">
+            </a>
+        </div>
+
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">
+<label for="menu-toggle" class="hamburger">&#9776;</label>
+        <nav id="topnav" aria-label="Main Navigation">
+            <ul class="menu">
+                <li class="option"><a href="index.html">Home</a></li>
+                <li class="option"><a href="products.html">Products</a></li>
+                <li class="option"><a href="cart.html">Cart</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Jumper Details</h1>
+        <div class="productCard">
+            <img id="itemImage" src="images/jumpers/jumper1.jpg" alt="Selected university legacy jumper">
+            <h2 id="itemName">default</h2>
+            <p><strong>Colour:</strong> <span id="itemColor">default</span></p>
+            <p><strong>Price:</strong> <span id="itemPrice">default</span></p>
+            <p><strong>Availability:</strong> <span id="itemStock">default</span></p>
+            <p id="itemDesc">default</p>
+
+            <div class="purchase-controls">
+                <label for="itemQty"><strong>Quantity:</strong></label>
+                <input type="number" id="itemQty" value="1" min="1" max="10">
+                <button type="button" id="addCart" class="btn-cart">Add to Cart</button>
+            </div>
+
+            <a href="products.html" class="back-link">&larr; Back to All Jumpers</a>
+        </div>
+    </main>
+
+    <footer>
+        <div id="footer-box">
+            <div class="column-left links">
+                <h2>Quick Links</h2>
+                <p><a href="index.html">Home</a></p>
+                <p><a href="products.html">Shop Jumpers</a></p>
+                <p><a href="cart.html">Your Cart</a></p>
+                <p><a href="https://www.lancashiresu.co.uk/" target="_blank" rel="noopener noreferrer">Student Union Website</a></p>
+            </div>
+            <div class="column-mid">
+                <h2>Contact</h2>
+                <p>Email: alias@lancashire.ac.uk</p>
+                <p>Phone: 01772 0123456</p>
+            </div>
+            <div class="column-right">
+                <h2>Location</h2>
+                <p>University of Lancashire SU</p>
+                <p>Fylde Road, Preston, PR1 2HE</p>
+                <p>Registered in England</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="inventory.js"></script>
+    <script>
+        window.onload = function () {
+            // Retrieve selected product index from sessionStorage
+            let itemIndex = sessionStorage.getItem('index');
+
+            // Redirect back to products page if no item was selected
+            if (itemIndex === null || !jumpers[itemIndex]) {
+                window.location.href = 'products.html';
+                return;
+            }
+
+            // Inject product attributes into DOM elements
+            document.getElementById('itemName').textContent = jumpers[itemIndex][0];
+            document.getElementById('itemColor').textContent = jumpers[itemIndex][1];
+            document.getElementById('itemPrice').textContent = jumpers[itemIndex][2];
+            document.getElementById('itemStock').textContent = jumpers[itemIndex][3];
+            document.getElementById('itemImage').src = jumpers[itemIndex][4];
+            document.getElementById('itemImage').alt = jumpers[itemIndex][1] + " " + jumpers[itemIndex][0];
+            document.getElementById('itemDesc').textContent = jumpers[itemIndex][5];
+
+            const addBtn = document.getElementById('addCart');
+            const qtyInput = document.getElementById('itemQty');
+
+            // Disable Add to Cart button if the selected jumper is out of stock
+            if (jumpers[itemIndex][3] === 'out-of-stock') {
+                addBtn.disabled = true;
+                addBtn.textContent = 'Out of Stock';
+                qtyInput.disabled = true;
+            }
+
+            // Store selected item and quantity in localStorage shopping cart
+            addBtn.onclick = function () {
+                let qty = parseInt(qtyInput.value, 10);
+                if (isNaN(qty) || qty < 1) {
+                    qty = 1;
+                }
+
+                // Read existing cart array from localStorage or initialize empty array
+                let cart = JSON.parse(localStorage.getItem('suCart')) || [];
+
+                // Check if item already exists in cart; if so, increase quantity
+                let existingItem = cart.find(entry => entry.index === parseInt(itemIndex, 10));
+                if (existingItem) {
+                    existingItem.qty += qty;
+                } else {
+                    cart.push({
+                        index: parseInt(itemIndex, 10),
+                        qty: qty
+                    });
+                }
+
+                localStorage.setItem('suCart', JSON.stringify(cart));
+                window.location.href = 'cart.html';
+            };
+        };
+    </script>
+</body>
+</html>
